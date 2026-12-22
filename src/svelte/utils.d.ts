@@ -127,6 +127,18 @@ export declare const backgrounds: BackgroundInfo[];
 export declare function setBackground(id: BackgroundId | (string & {}), el?: HTMLElement): boolean;
 /** 현재 배경 id. 지정이 없으면 "cream". */
 export declare function getBackground(el?: HTMLElement): BackgroundId | (string & {});
+/** 종이에 놓인 컴포넌트의 모양(3.2): "default"는 둥근 상자, "print"는 직각과 먹줄 */
+export type Surface = "default" | "print";
+/** 표면 모양을 바꿉니다(<html data-surface>). el을 주면 그 요소 아래만. 알 수 없는 값이면 false. */
+export declare function setSurface(id: Surface, el?: HTMLElement): boolean;
+/** 현재 표면 모양. 지정이 없으면 "default". */
+export declare function getSurface(el?: HTMLElement): Surface;
+/** 크레마의 진하기(3.2). 블러를 정하는 CremaMode와 따로 움직입니다. */
+export type Roast = "default" | "dark";
+/** 크레마 진하기를 바꿉니다(<html data-roast>). el을 주면 그 요소 아래만. 알 수 없는 값이면 false. */
+export declare function setRoast(id: Roast, el?: HTMLElement): boolean;
+/** 현재 크레마 진하기. 지정이 없으면 "default". */
+export declare function getRoast(el?: HTMLElement): Roast;
 export interface BackgroundValues {
   paper: string; "paper-raised": string; "paper-sunken": string; line: string;
   /** 바탕에 맞춰 필요할 때만 바뀌는 보조 글자색과 조작 요소 테두리 */

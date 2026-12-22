@@ -1,8 +1,8 @@
 "use client";
-/* blurssism v3.1.0 · © caffeinecat · MIT · https://github.com/leeuc10/blurssism */
+/* blurssism v3.2.0 · © caffeinecat · MIT · https://github.com/leeuc10/blurssism */
 "use strict";
 const React = require("react");
-const { palettes, backgrounds, breakpoints, version, author, setPalette, getPalette, setBackground, getBackground, setTheme, getTheme, getBreakpoint, isAtLeast, onBreakpointChange, shouldReduceCrema, probeCremaCost, isDesktopCapable, applyCremaPreference, setCremaMode, getCremaMode, locales, setLocale, getLocale, onLocaleChange, checkCrema, auditCrema, getCustomPalettes, onCustomPalettesChange, contrastRatio, createPalette, paletteToCss, applyBrandColor, createBackground, backgroundCrema, backgroundToCss, applyBackgroundColor } = require("./utils.cjs");
+const { palettes, backgrounds, breakpoints, version, author, setPalette, getPalette, setBackground, getBackground, setSurface, getSurface, setRoast, getRoast, setTheme, getTheme, getBreakpoint, isAtLeast, onBreakpointChange, shouldReduceCrema, probeCremaCost, isDesktopCapable, applyCremaPreference, setCremaMode, getCremaMode, locales, setLocale, getLocale, onLocaleChange, checkCrema, auditCrema, getCustomPalettes, onCustomPalettesChange, contrastRatio, createPalette, paletteToCss, applyBrandColor, createBackground, backgroundCrema, backgroundToCss, applyBackgroundColor } = require("./utils.cjs");
 
 var h = React.createElement;
 function cx() { return Array.prototype.filter.call(arguments, Boolean).join(" "); }
@@ -866,7 +866,7 @@ function useBreakpoint() {
   return React.useSyncExternalStore(onBreakpointChange, function () { return getBreakpoint(); }, function () { return null; });
 }
 
-const B = { Icon, Accordion, Alert, Avatar, Badge, Button, Calendar, Card, Checkbox, Chip, Container, Dialog, Drawer, EmptyState, Grid, IconButton, Link, ListItem, MediaCard, Menu, NavBar, Pagination, PalettePicker, Popover, Progress, RadioGroup, SegmentedControl, Select, Sheet, Skeleton, Switch, TabBar, Table, Tabs, TextField, Textarea, Toast, ToastProvider, Tooltip, useControllable, useLocale, useToast, useBreakpoint, palettes, backgrounds, breakpoints, version, author, setPalette, getPalette, setBackground, getBackground, setTheme, getTheme, getBreakpoint, isAtLeast, onBreakpointChange, shouldReduceCrema, probeCremaCost, isDesktopCapable, applyCremaPreference, setCremaMode, getCremaMode, locales, setLocale, getLocale, onLocaleChange, checkCrema, auditCrema, getCustomPalettes, onCustomPalettesChange, contrastRatio, createPalette, paletteToCss, applyBrandColor, createBackground, backgroundCrema, backgroundToCss, applyBackgroundColor };
+const B = { Icon, Accordion, Alert, Avatar, Badge, Button, Calendar, Card, Checkbox, Chip, Container, Dialog, Drawer, EmptyState, Grid, IconButton, Link, ListItem, MediaCard, Menu, NavBar, Pagination, PalettePicker, Popover, Progress, RadioGroup, SegmentedControl, Select, Sheet, Skeleton, Switch, TabBar, Table, Tabs, TextField, Textarea, Toast, ToastProvider, Tooltip, useControllable, useLocale, useToast, useBreakpoint, palettes, backgrounds, breakpoints, version, author, setPalette, getPalette, setBackground, getBackground, setSurface, getSurface, setRoast, getRoast, setTheme, getTheme, getBreakpoint, isAtLeast, onBreakpointChange, shouldReduceCrema, probeCremaCost, isDesktopCapable, applyCremaPreference, setCremaMode, getCremaMode, locales, setLocale, getLocale, onLocaleChange, checkCrema, auditCrema, getCustomPalettes, onCustomPalettesChange, contrastRatio, createPalette, paletteToCss, applyBrandColor, createBackground, backgroundCrema, backgroundToCss, applyBackgroundColor };
 /** @deprecated 2.1부터 컴포넌트를 바로 import하세요. React 인자는 무시됩니다(2.0까지는 다른 React 인스턴스로 다시 만들었습니다). */
 function createBlurssism() { return B; }
 module.exports = Object.assign({ createBlurssism, default: B }, B);

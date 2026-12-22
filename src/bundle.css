@@ -71,18 +71,24 @@
    크레마 띠는 위 가장자리에 조금 더 고이고, 아래로 옅어지면서 면 전체에 남습니다(세기: --crema-band-top·lip·mid·low).
    라이트·다크 값은 tokens.css의 테마 블록에서 오므로 여기서는 한 번만 선언합니다. */
 /* @unlayered: 아래 블록은 tokens.css의 같은 이름 변수를 덮어써야 하므로 빌드가 @layer 밖으로 꺼냅니다(계층 밖 선언이 계층 안을 이김). */
+/* 진한 로스팅(3.2): <html data-roast="dark">. 띠의 맨 위, 결의 색조, 고이는 빛의 세기만 올립니다.
+   글자가 놓이는 자리의 띠(lip·mid·low)와 블러 반경, 움직임의 길이는 그대로입니다. scripts/check.mjs가 이 값을 읽어 글자 대비를 검사합니다. */
+[data-roast="dark"] { --crema-roast: 2.2; --crema-roast-grain: 50%; --bl-crema-pour: 1.5; }
+[data-roast="default"] { --crema-roast: 1; --crema-roast-grain: 0%; --bl-crema-pour: 1; }
 @supports (color: color-mix(in srgb, red, blue)) {
-  :root, [data-theme="light"], [data-theme="dark"], [data-palette], [data-background] {
+  :root, [data-theme="light"], [data-theme="dark"], [data-palette], [data-background], [data-roast] {
+    /* 띠 맨 위의 세기. 배경마다 다른 crema-band-top을 덮어쓰지 않고 곱해, 흰색·회색 배경의 보정이 진한 로스팅에서도 남습니다(3.2) */
+    --crema-band-rim: calc(var(--crema-band-top) * var(--crema-roast, 1));
     --crema-tint: color-mix(in srgb, var(--deco) var(--crema-tint-mix), var(--accent));
     /* 가장자리 선은 띠와 같은 색(crema-tint)을 조금 더 진하게 쓴 "띠의 첫 줄"이라 띠로 이어집니다(전에는 흰 테두리와 섞은 밝은 선이라 따로 떠 보였음) */
-    --crema-edge: color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) + 12%), transparent);
+    --crema-edge: color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) + 12%), transparent);
     /* 띠는 위에서 16px까지 ease-out 곡선으로 옅어지고(계단 없이), 그 뒤 40% 지점까지 천천히, 아래까지 옅게 남습니다 */
     --crema-band: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) var(--crema-band-top), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.88 + var(--crema-band-lip) * 0.12), transparent) 1px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.66 + var(--crema-band-lip) * 0.34), transparent) 3px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.39 + var(--crema-band-lip) * 0.61), transparent) 6px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.14 + var(--crema-band-lip) * 0.86), transparent) 10px,
+      color-mix(in srgb, var(--crema-tint) var(--crema-band-rim), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.88 + var(--crema-band-lip) * 0.12), transparent) 1px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.66 + var(--crema-band-lip) * 0.34), transparent) 3px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.39 + var(--crema-band-lip) * 0.61), transparent) 6px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.14 + var(--crema-band-lip) * 0.86), transparent) 10px,
       color-mix(in srgb, var(--crema-tint) var(--crema-band-lip), transparent) 16px,
       color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-lip) * 0.7 + var(--crema-band-mid) * 0.3), transparent) 24px,
       color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-lip) * 0.4 + var(--crema-band-mid) * 0.6), transparent) 40px,
@@ -90,7 +96,7 @@
       color-mix(in srgb, var(--crema-tint) var(--crema-band-low), transparent));
     --crema-light: color-mix(in srgb, var(--crema-tint) var(--crema-light-strength), transparent);
     /* 같은 색조로 어둡게: color 블렌드는 색조·채도만 쓰고, 결 사이 틈은 밝아지지 않게 합니다 */
-    --crema-grain-color: color-mix(in srgb, color-mix(in srgb, var(--deco) 60%, black) var(--crema-grain-tint), transparent);
+    --crema-grain-color: color-mix(in srgb, color-mix(in srgb, var(--deco) 60%, black) calc(var(--crema-grain-tint) + var(--crema-roast-grain, 0%)), transparent);
   }
 }
 /* 팔레트·테마가 바뀔 때 띠·가장자리·빛 색이 끊기지 않고 이어지도록 색 변수를 등록합니다(등록된 색 변수는 transition이 됩니다) */
@@ -112,8 +118,8 @@
 @supports (color: rgb(from red r g b)) {
   .bl-crema-thick {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--crema-band), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, normal, color, normal;
@@ -584,16 +590,16 @@ html:has(dialog.bl-dialog[open]) { overflow: hidden; }
 @supports (color: rgb(from red r g b)) {
   .bl-crema, .bl-btn-crema, .bl-icon-btn:not(.bl-icon-btn-plain) {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--crema-band), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, normal, color, normal;
   }
   .bl-crema .bl-icon-btn:not(.bl-icon-btn-plain), .bl-crema-thick .bl-icon-btn:not(.bl-icon-btn-plain), .bl-crema-lite .bl-icon-btn:not(.bl-icon-btn-plain) {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, color, normal;

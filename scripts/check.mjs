@@ -121,6 +121,11 @@ const setLum = (c, l) => {
   const d = l - LUM(c), x = c.map((v) => v + d), L = LUM(x), n = Math.min(...x), m = Math.max(...x);
   return x.map((v) => (n < 0 ? L + ((v - L) * L) / (L - n) : m > 255 ? L + ((v - L) * (255 - L)) / (m - L) : v));
 };
+// 3.2: 진한 로스팅(data-roast="dark")의 세기는 bundle.css에서 읽습니다. 띠는 위에서 10px 지점(0.14 × 맨 위 + 0.86 × lip),
+// 글자가 시작될 수 있는 가장 진한 곳에서 재고, 크레마 버튼에 마우스를 올려 캐러멜빛이 26% 퍼진 상태도 함께 봅니다.
+const roastCss = readFileSync(new URL("../src/bundle.css", import.meta.url), "utf8").match(/\[data-roast="dark"\] \{ --crema-roast: ([\d.]+); --crema-roast-grain: (\d+)%; --bl-crema-pour: ([\d.]+); \}/);
+if (!roastCss) throw new Error("bundle.css에서 data-roast=dark 값을 찾지 못했습니다");
+const ROASTS = [["기본", 1, 0, 1], ["진하게", +roastCss[1], roastCss[2] / 100, +roastCss[3]]];
 let cremaFails = 0, cremaChecks = 0, cremaWorst = Infinity;
 // crema: 배경을 바꿨을 때의 { "crema-fill", "crema-fill-strong", "crema-grain" } (적응형 블러레마)
 function checkCremaText(label, values, theme, crema) {
@@ -133,20 +138,26 @@ function checkCremaText(label, values, theme, crema) {
     // 1.6.2: 채움에 팔레트 장식색을 crema-fill-tint만큼 섞습니다(color-mix, 알파를 곱한 채로 섞음)
     const [fc0, fa0] = rgbaOf((crema && crema[token]) || mat(token, theme)), mixP = pct((crema && crema["crema-fill-tint"]) || mat("crema-fill-tint", theme)), deco = rgb(values.deco);
     const fa = fa0 * (1 - mixP) + mixP, fc = fc0.map((v, i) => (v * fa0 * (1 - mixP) + deco[i] * mixP) / fa);
-    for (const mode of ["on", "rich"]) for (const back of [[0, 0, 0], [255, 255, 255]]) {
+    for (const [roast, rim, roastGrain, pour] of ROASTS) for (const mode of ["on", "rich"]) for (const back of [[0, 0, 0], [255, 255, 255]]) {
       const a = mode === "rich" && token === "crema-fill" ? fa * pct(mat("crema-rich-fill", theme)) : fa;
       let under = over(over(back, fc, a), grainC, grainA);
       // 1.6.3: 거품 결 위 장식색 층(color 블렌드, 세기 crema-grain-tint). 아래 층이 불투명하지 않은 만큼은 그냥 덮입니다.
-      const gt = pct(mat("crema-grain-tint", theme));
+      const gt = pct(mat("crema-grain-tint", theme)) + roastGrain;
       if (gt) { const dk = deco.map((v) => v * 0.6), B = setLum(dk, LUM(under)); under = under.map((v, i) => (1 - gt) * v + gt * ((1 - a) * dk[i] + a * B[i])); }
       const bands = [lip, low]; if (mode === "rich") bands.push(1 - (1 - lip) * (1 - pointer));
+      if (rim > 1) {
+        const text = pct(mat("crema-band-top", theme)) * rim * 0.14 + lip * 0.86;
+        bands.push(text);
+        if (token === "crema-fill") bands.push(1 - (1 - text) * (1 - 0.26 * 0.24 * pour));
+        if (mode === "rich") bands.push(1 - (1 - text) * (1 - pointer));
+      }
       for (const ta of bands) {
         const bg = hexOf(over(under, tint, ta));
         for (const [name, color] of texts) {
           cremaChecks++; checks++;
           const r = ratio(color, bg);
           cremaWorst = Math.min(cremaWorst, r);
-          if (r < 4.5) { cremaFails++; fails++; console.log(`✗ ${label}/${theme}/${mode}: ${surface} 크레마(뒤 ${back[0] ? "흰색" : "검정"}) 위 ${name} = ${r.toFixed(2)} (< 4.5)`); }
+          if (r < 4.5) { cremaFails++; fails++; console.log(`✗ ${label}/${theme}/${mode}/${roast}: ${surface} 크레마(뒤 ${back[0] ? "흰색" : "검정"}) 위 ${name} = ${r.toFixed(2)} (< 4.5)`); }
         }
       }
     }

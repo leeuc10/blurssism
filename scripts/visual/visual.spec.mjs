@@ -8,7 +8,7 @@ const reactDomUmd = readFileSync(new URL("../../node_modules/react-dom/umd/react
 
 const PAGES = [
   // [이름, 경로, 열어 둘 것(선택)]
-  ["blurema", "Blurema"], ["app-screen", "AppScreen"], ["web-landing", "WebLanding"], ["cover", "Cover"],
+  ["blurema", "Blurema"], ["app-screen", "AppScreen"], ["web-landing", "WebLanding"], ["cover", "Cover"], ["print", "Print"],
   ["button", "Button"], ["navbar", "NavBar"], ["tabbar", "TabBar"], ["textfield", "TextField"], ["card", "Card"],
   ["alert", "Alert"], ["tabs", "Tabs"], ["accordion", "Accordion"], ["pagination", "Pagination"], ["toast", "Toast"], ["sheet", "Sheet"],
   ["dialog", "Dialog"], ["menu", "Menu", "button"], ["popover", "Popover", "button"], ["drawer", "Drawer", "button"],

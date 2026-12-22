@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ko" data-surface="print">
+<html lang="ko" data-surface="print" data-roast="dark" data-palette="espresso">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../../dist/fonts.css">
 <link rel="stylesheet" href="../../dist/tokens.css">
 <link rel="stylesheet" href="../../dist/bundle.css">
-<script>try{var q=new URLSearchParams(location.search),t=q.get("theme"),p=q.get("palette"),b=q.get("background"),s=q.get("surface");if(t)document.documentElement.setAttribute("data-theme",t);if(p)document.documentElement.setAttribute("data-palette",p);if(b)document.documentElement.setAttribute("data-background",b);if(s)document.documentElement.setAttribute("data-surface",s);}catch(e){}</script>
+<script>try{var q=new URLSearchParams(location.search),t=q.get("theme"),p=q.get("palette"),b=q.get("background"),s=q.get("surface"),r=q.get("roast");if(t)document.documentElement.setAttribute("data-theme",t);if(p)document.documentElement.setAttribute("data-palette",p);if(b)document.documentElement.setAttribute("data-background",b);if(s)document.documentElement.setAttribute("data-surface",s);if(r)document.documentElement.setAttribute("data-roast",r);}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="../../dist/bundle.js"></script><meta charset="utf-8"><title>Print — 미리보기</title>
@@ -19,6 +19,8 @@
   .lead .bl-ring { position: absolute; width: 320px; right: -40px; top: -48px; }
   @media (max-width: 719px) { .lead .bl-ring { width: 130px; right: -48px; top: -36px; } }   /* 글자 위로 자국이 지나가지 않게 */
   .stories { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 72px; }
+  .notes { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; margin-bottom: 72px; }
+  .notes h2 { margin: 0 0 16px; }
   .form { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); padding-top: 24px; border-top: 2px solid var(--ink); }
   .form h2 { margin: 0 0 8px; }
   .form p.bl-body { margin: 0; color: var(--ink-muted); }
@@ -29,7 +31,7 @@
 <body>
 <div id="root" class="bl-root"></div>
 <script>
-  // 인쇄물 표면 예시: 본문은 직각과 먹줄, 떠 있는 내비바와 토스트만 둥근 크레마. ?surface=default로 기본 모양과 비교합니다.
+  // 인쇄물 표면과 진한 크레마 예시: 본문은 직각과 먹줄, 떠 있는 내비바와 토스트만 둥근 크레마. ?surface=default&roast=default로 기본 모양과 비교합니다.
   var B = window.Blurssism, h = React.createElement;
   function Page() {
     return h("div", { className: "page" },
@@ -45,12 +47,22 @@
           h(B.Card, { eyebrow: "보관", title: "봉투째 접어 두기", body: "공기와 빛을 피해 서늘한 곳에 둬요. 자주 여닫지 않게 조금씩 나눠 담아도 좋아요." },
             h(B.Button, { size: "md" }, "이어 읽기")),
           h(B.Card, { eyebrow: "오늘의 문장", quote: "맛을 적는 일은 다음 잔에게 보내는 편지예요." })),
+        h("section", { className: "notes" },
+          h("div", null, h("h2", { className: "bl-title-2" }, "내린 기록"),
+            h("ul", { className: "bl-list" },
+              h("li", null, h(B.ListItem, { title: "아침, 가늘게", subtitle: "92도 · 2분 40초", icon: "heart", href: "#" })),
+              h("li", null, h(B.ListItem, { title: "점심, 조금 굵게", subtitle: "90도 · 3분", icon: "spark", href: "#" })),
+              h("li", null, h(B.ListItem, { title: "저녁, 디카페인", subtitle: "88도 · 3분 10초", icon: "home", href: "#" })))),
+          h("div", null, h("h2", { className: "bl-title-2" }, "자주 묻는 것"),
+            h(B.Accordion, { defaultValue: "a", items: [{ id: "a", title: "물은 몇 도가 좋나요?", content: "90도 안팎에서 시작해 쓰면 낮추고 시면 높여요." }, { id: "b", title: "분쇄도는 어떻게 맞추나요?", content: "너무 빨리 내려가면 가늘게, 막히면 굵게 갈아요." }] }))),
         h("section", { className: "form", id: "form" },
           h("div", null, h("h2", { className: "bl-title-1" }, "새 글이 나오면 알려 드려요"), h("p", { className: "bl-body" }, "보내는 날을 고를 수 있고, 언제든 그만 받을 수 있어요.")),
           h("div", { className: "fields" },
             h(B.TextField, { label: "이름", placeholder: "불러 드릴 이름" }),
             h(B.TextField, { label: "이메일", type: "email", defaultValue: "hello@", error: "@ 뒤의 주소까지 입력해 주세요." }),
             h(B.Select, { label: "받는 날", options: ["월요일 아침", "금요일 저녁"], defaultValue: "월요일 아침" }),
+            h(B.Checkbox, { label: "새 원두 소식도 받기", defaultChecked: true }),
+            h(B.Alert, { tone: "info", title: "주소는 소식을 보낼 때만 써요" }, "그만 받으면 바로 지워요."),
             h(B.Button, { variant: "primary" }, "소식 받기")))),
       h("div", { className: "toast" }, h(B.Toast, { tone: "positive", actionLabel: "보기" }, "읽던 곳을 저장했어요")));
   }

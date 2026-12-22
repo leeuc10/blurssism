@@ -72,7 +72,7 @@ p.warnings.forEach((w) => console.warn(w.message));
 - 서버 렌더링: `createPalette(색)`과 `paletteToCss(팔레트)`로 CSS 문자열을 만들어 `<style>`에 넣습니다. 터미널에서는 `npx @caffeinecatkr/blurssism palette "#ff5a1f"`로 CSS를 출력합니다.
 - id를 주면 여러 개를 둘 수 있습니다: `applyBrandColor("#03c75a", { id: "green" })`. 만든 id는 `setPalette`로도 고를 수 있습니다.
 
-- 모든 팔레트 × 라이트·다크에서 글자 대비 4.5:1, 조작 요소 3:1 이상입니다. 저장소의 `npm run check`가 팔레트 14종, 브랜드색 133개로 만든 팔레트, 내장 배경 3종과 배경색 48개로 만든 바탕을 108,550개 조합으로 검사합니다. 불투명한 바탕 56,890개와, 크레마 위 글자 51,660개(뒤가 완전한 검정·흰색인 최악의 경우, 데스크톱 모드 포함)입니다.
+- 모든 팔레트 × 라이트·다크에서 글자 대비 4.5:1, 조작 요소 3:1 이상입니다. 저장소의 `npm run check`가 팔레트 14종, 브랜드색 133개로 만든 팔레트, 내장 배경 3종과 배경색 48개로 만든 바탕을 198,094개 조합으로 검사합니다. 불투명한 바탕 56,890개와, 크레마 위 글자 141,204개(진한 로스팅과 뒤가 완전한 검정·흰색인 최악의 경우, 데스크톱 모드 포함)입니다.
 - 한 화면에는 팔레트 하나. 섹션마다 팔레트를 바꾸지 않습니다. 예외는 팔레트 고르기 화면처럼 팔레트 자체를 보여 줄 때뿐입니다.
 - 사용자에게 고르게 하려면 `PalettePicker`를 쓰고, 선택은 소비자가 저장해 다음 방문 때 `setPalette(id)`로 복원합니다.
 - 상태색(`positive`·`warning`·`danger`·`info`)은 팔레트와 상관없이 고정이라, 말차·에메랄드의 초록과 `positive`, 블루와 `info`가 비슷해 보여도 의미는 단어와 아이콘으로 구분합니다.
@@ -149,6 +149,15 @@ bg.warnings.forEach((w) => console.warn(w.message));
 - `backdrop-filter`를 지원하지 않거나 사용자가 `prefers-reduced-transparency: reduce`를 켜면 `paper-raised`로 대체합니다(bundle.css에 들어 있습니다).
 - 시트·모달 뒤에는 `scrim`만 깝니다. 다이얼로그 본체가 이미 블러라, 뒤에 블러를 한 번 더 걸지 않습니다.
 
+**진한 로스팅 — `data-roast="dark"` (3.2, 선택)**
+
+`<html data-roast="dark">` 또는 `setRoast("dark")`로 크레마를 더 진하게 합니다. 모드(`data-crema`)는 블러를, 로스팅은 색의 진하기를 정하므로 함께 쓸 수 있습니다.
+
+- 진해지는 것: 띠의 맨 위(2.2배), 거품 결에 도는 팔레트 색(+50%p), 고일 때 퍼지는 빛(1.5배).
+- 그대로인 것: 글자가 놓이는 자리의 띠, 블러 반경, 움직임의 길이. 블러 예산도 같습니다.
+- 띠의 세기는 배경별 값에 곱합니다. 흰색·회색 배경에서 띠를 옅게 하는 보정이 남습니다.
+- 에스프레소·차이처럼 색이 있는 팔레트에서 차이가 크고, 블랙·그래파이트에서는 은은합니다.
+
 ## 이름 바꾸기 (1.5 → 2.0)
 
 1.5부터 코드 이름이 glass에서 crema로 바뀌었고, 옛 glass 이름은 **2.0에서 제거**됐습니다. 별칭 CSS(선택자 104개 복제, 모든 `--crema-*` 변수가 `--glass-*`를 경유)를 들고 가는 비용이 1.x 사용자 수에 비해 컸습니다. 화면에 남은 `.bl-glass`·`data-glass`는 `auditCrema()`가 `legacy-glass`로 찾아 줍니다.
@@ -170,14 +179,14 @@ bg.warnings.forEach((w) => console.warn(w.message));
 
 | 검사 | 무엇을 | 어디서 |
 | --- | --- | --- |
-| 대비 | 팔레트 14종·브랜드색 133개·배경 51종의 108,550개 조합(크레마 위 글자는 뒤가 검정·흰색인 최악까지), `accent-ink`가 `ink`와 구분되는지(ΔE 12 이상) | `scripts/check.mjs` |
+| 대비 | 팔레트 14종·브랜드색 133개·배경 51종의 198,094개 조합(진한 로스팅 포함, 크레마 위 글자는 뒤가 검정·흰색인 최악까지), `accent-ink`가 `ink`와 구분되는지(ΔE 12 이상) | `scripts/check.mjs` |
 | 동작 | jsdom + React로 실제 렌더: 제어·비제어, 방향키, 다이얼로그 포커스·Esc·닫힘 애니메이션, 토스트 타이머, 탭·메뉴·아코디언·페이지 | `scripts/test.mjs` (`npm test`) |
 | 접근성 | axe-core로 대표 화면(컴포넌트 25개)의 위반 0건. 대비 규칙은 위 검사가 맡음 | 같은 파일 |
 | 서버 렌더링 | 컴포넌트 전부를 react-dom/server로 그려 마크업 확인, 로케일 전환 | `scripts/ssr.mjs` |
 | 타입 | svelte-check, tsc(실제 쓰임새 + 틀린 쓰임새가 오류 나는지) | `scripts/types-test.tsx` |
 | 개발 중 | `auditCrema()`: 블러 예산, primary 개수, 강조색 면적 추정(90/10), 영역별 팔레트, 남은 glass 이름. 면적은 단색과 토큰 색을 사용한 그라디언트 전체를 세며 사진·외부 이미지는 판별하지 못함 | 브라우저 콘솔 |
 
-| 시각 회귀 | 예시 페이지 19개 × 팔레트·테마 3종 × 데스크톱·폰 = 스크린샷 114장을 기준 이미지와 비교(`npm run visual`, 기준 갱신은 `npm run visual:update`). 기준은 macOS Chromium이라 로컬에서 비교하고, CI는 Linux 스크린샷을 artifact로 올립니다 | `scripts/visual/visual.spec.mjs` |
+| 시각 회귀 | 예시 페이지 20개 × 팔레트·테마 3종 × 데스크톱·폰 = 스크린샷 120장을 기준 이미지와 비교. 3.2에서 더한 `Print` 6장은 기준을 아직 찍지 않아 `npm run visual:update`를 한 번 돌려야 합니다(`npm run visual`, 기준 갱신은 `npm run visual:update`). 기준은 macOS Chromium이라 로컬에서 비교하고, CI는 Linux 스크린샷을 artifact로 올립니다 | `scripts/visual/visual.spec.mjs` |
 
 질감·간격·색을 바꾸면 `npm run visual`이 어디가 달라졌는지 diff 이미지로 보여 줍니다. 의도한 변화면 기준을 갱신합니다.
 
@@ -188,7 +197,7 @@ bg.warnings.forEach((w) => console.warn(w.message));
 | 크레마 | 블러레마: 크림색 젖빛 + 거품 결 + 팔레트를 따라가는 캐러멜빛 띠 | 맑은 유리와 흰 반사광(Apple Liquid Glass), 중립 회색 아크릴(Fluent), 유리 없이 색 높이로 층 구분(Material) |
 | 크레마 사용량 | 규칙으로 정한 예산(화면당 3개, 데스크톱 6개)과 기기별 자동 3단계(끄기·기본·데스크톱) | 크레마를 어디에 몇 개 쓸지는 앱이 판단 |
 | 브랜드색 | 색 하나를 넣으면 강조색 묶음만 만들고 바탕 90%는 그대로. 라이트·다크 모두 WCAG 대비를 맞추고, 상태색과 헷갈리는 색은 경고 | 색 하나로 화면 전체 톤을 바꾸는 방식(Material의 다이내믹 컬러), 또는 직접 조합 |
-| 검증 | `npm run check`가 팔레트 14종, 브랜드색 133개, 배경 51종으로 108,550개 대비 조합(크레마 위 글자 포함)을 매번 검사, 개발 중에는 `auditCrema()`가 블러 예산과 primary 개수를 셈 | 문서로 기준만 안내 |
+| 검증 | `npm run check`가 팔레트 14종, 브랜드색 133개, 배경 51종으로 198,094개 대비 조합(크레마 위 글자 포함)을 매번 검사, 개발 중에는 `auditCrema()`가 블러 예산과 primary 개수를 셈 | 문서로 기준만 안내 |
 | 언어 | 한국어 화면 기준: Blurssism Sans·Serif, 해요체, `keep-all` 줄바꿈 | 영어 기준, 한국어는 따로 조정 |
 | 쓰는 곳 | 하나의 원본에서 React·Svelte 5·CSS만 | 프레임워크 하나에 묶임 |
 
@@ -299,6 +308,23 @@ bg.warnings.forEach((w) => console.warn(w.message));
 - 버튼·칩·스위치·탭바·내비게이션 바 = `radius-full`. 입력창·썸네일 = `radius-md`. 카드·패널·모달 = `radius-lg`. 바텀시트 위쪽 = `radius-xl`.
 - 그림자는 세 개뿐입니다. 불투명 카드 `shadow-card`(거의 평면), 떠 있는 크레마 `shadow-crema`, 시트 `shadow-sheet`. 그 밖의 그림자는 만들지 않습니다. 데스크톱 모드가 더하는 그림자는 `shadow-crema-rich`·`shadow-crema-rich-hover`·`shadow-sheet-rich`(다크에서는 검정 기반)입니다.
 
+### 인쇄물 표면 — `data-surface="print"` (3.2, 선택)
+
+`<html data-surface="print">`를 켜면 "종이는 직각, 거품만 둥글게"를 카드와 입력창까지 넓힙니다. 켜지 않은 화면은 그대로입니다. 코드로는 `setSurface("print")`, 예시는 `examples/components/Print.html`입니다.
+
+| 컴포넌트 | 인쇄물에서 |
+| --- | --- |
+| `Card` | 상자와 그림자 없이 위 먹색 2px 줄, 좌우 여백 0, 제목은 명조 |
+| `TextField`·`Textarea`·`Select` | 아래 먹줄만. 오류는 `danger` 2px 줄과 "오류:" 문구 |
+| `ListItem` 목록·`Accordion` | 표와 같은 위 2px·아래 1px 줄 |
+| `Alert` | 왼쪽 3px 상태색 줄. 아이콘과 제목은 그대로 |
+| `Checkbox` | 직각. 라디오는 원 |
+
+- 버튼·칩·스위치·탭과 모든 크레마는 둥근 채로 둡니다. 직각 종이와 둥근 거품의 대비가 이 모양의 핵심입니다.
+- **원칙 4의 예외**: 인쇄물에서는 카드 제목을 기사 제목으로 보아 명조로 씁니다.
+- 다이얼로그·시트처럼 크레마 안에 든 컴포넌트는 원래 모양을 지킵니다. 바탕이 비치면 글자 대비가 떨어지기 때문입니다. 일부 영역만 되돌리려면 그 요소에 `data-surface="default"`를 겁니다.
+- 글과 소개, 신청 화면에 어울립니다. 상자가 없어 경계가 약하므로 카드 사이는 `space-6` 이상 띄우고, 카드가 빽빽한 대시보드에는 기본 모양을 씁니다.
+
 ## 움직임
 
 - 누를 때 `scale(0.97)`, 120ms.
@@ -345,7 +371,7 @@ bg.warnings.forEach((w) => console.warn(w.message));
   - 콘텐츠: `Card`, `MediaCard`, `ListItem`, `Table`, `Avatar`, `Icon`
   - 상태: `Badge`, `Alert`, `Progress`, `Skeleton`, `EmptyState`
   - 탐색·오버레이: `NavBar`, `TabBar`, `Drawer`, `Sheet`, `Dialog`, `Popover`, `Menu`, `Toast`(+ `ToastProvider`·`useToast`, Svelte `toast`·`Toaster`), `Tooltip`
-  - 유틸리티: `setPalette()`, `getPalette()`, `palettes`, `setTheme()`, `getTheme()`, `useBreakpoint()`(React) / `breakpoint()`(Svelte), `getBreakpoint()`, `isAtLeast()`, `onBreakpointChange()`, `breakpoints`, `applyCremaPreference()`, `setCremaMode()`, `getCremaMode()`, `isDesktopCapable()`, `shouldReduceCrema()`, `createPalette()`, `applyBrandColor()`, `paletteToCss()`, `contrastRatio()`, `setLocale()`·`getLocale()`·`onLocaleChange()`, `probeCremaCost()`, `checkCrema()`·`auditCrema()`. 프레임워크 없이는 `@caffeinecatkr/blurssism/utils`.
+  - 유틸리티: `setPalette()`, `getPalette()`, `palettes`, `setSurface()`, `getSurface()`, `setRoast()`, `getRoast()`, `setTheme()`, `getTheme()`, `useBreakpoint()`(React) / `breakpoint()`(Svelte), `getBreakpoint()`, `isAtLeast()`, `onBreakpointChange()`, `breakpoints`, `applyCremaPreference()`, `setCremaMode()`, `getCremaMode()`, `isDesktopCapable()`, `shouldReduceCrema()`, `createPalette()`, `applyBrandColor()`, `paletteToCss()`, `contrastRatio()`, `setLocale()`·`getLocale()`·`onLocaleChange()`, `probeCremaCost()`, `checkCrema()`·`auditCrema()`. 프레임워크 없이는 `@caffeinecatkr/blurssism/utils`.
 
   각 props는 `dist/index.d.ts`에 있습니다. 앱 루트에 `class="bl-root"`를 둡니다.
 - **CSS만(HTML·Vue 등)**: `dist/fonts.css`, `dist/tokens.css`, `dist/bundle.css`만 불러와 같은 클래스(`bl-btn bl-btn-primary`, `bl-crema`, `bl-list` …)를 씁니다.
