@@ -10,6 +10,9 @@
 - `setSurface`·`getSurface`·`setRoast`·`getRoast`와 타입. / Helpers and types.
 - 예시 `Print.html`, 미리보기 페이지의 종이 모양·크레마 진하기 선택기, 모든 예시의 `?surface=`·`?roast=` 옵션. / A Print example and preview toggles.
 
+**고친 것 / Fixed**
+- Svelte에서 TypeScript로 `toast`·`toastConfig`를 쓸 때 타입을 찾지 못하던 문제. 대소문자만 다른 파일 둘이 Windows·macOS 빌드에서 서로 덮어썼어요. 가져오는 방법은 그대로예요. / Missing Svelte types for `toast`; imports are unchanged.
+
 **검사 / Checks**
 - 크레마 위 글자 대비 검사에 진한 크레마를 넣었어요(전체 198,094개 조합). / Contrast checks now cover the dark roast.
 

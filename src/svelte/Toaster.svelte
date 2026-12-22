@@ -1,6 +1,6 @@
 <script lang="ts">
   import Toast from "./Toast.svelte";
-  import { toast } from "./toast.svelte.js";
+  import { toast } from "./toast-store.svelte.js";
   /** toast.show()로 띄운 토스트가 쌓이는 자리. 앱 루트에 한 번 둡니다. 아래 가운데, lg 이상은 오른쪽 아래. */
   let { class: className }: { class?: string } = $props();
 </script>
