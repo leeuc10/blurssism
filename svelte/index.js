@@ -30,7 +30,7 @@ export { default as Sheet } from "./Sheet.svelte";
 export { default as Dialog } from "./Dialog.svelte";
 export { default as Toast } from "./Toast.svelte";
 export { default as Toaster } from "./Toaster.svelte";
-export { toast, toastConfig } from "./toast.svelte.js";
+export { toast, toastConfig } from "./toast-store.svelte.js";
 export { locale } from "./locale.svelte.js";
 export { default as Icon } from "./Icon.svelte";
 /* 2.1 */

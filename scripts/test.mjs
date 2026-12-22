@@ -5,6 +5,7 @@
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", { pretendToBeVisual: true, url: "http://localhost/" });
 for (const k of ["window", "document", "HTMLElement", "Element", "Node", "MutationObserver", "getComputedStyle", "KeyboardEvent", "MouseEvent", "Event", "CustomEvent"]) globalThis[k] = dom.window[k];
@@ -211,6 +212,20 @@ test("setSurface·setRoast: 속성을 정하고, 모르는 값은 거절하고, 
   B.setSurface("default"); B.setRoast("default");
   assert.equal(B.getSurface(), "default"); assert.equal(B.getRoast(), "default");
   root.removeAttribute("data-surface"); root.removeAttribute("data-roast");
+});
+
+// Windows·macOS는 파일 이름의 대소문자를 구분하지 않습니다. Toast.svelte와 toast.svelte.ts가 함께 있으면 타입 파일(.d.ts)이 서로 덮어써서,
+// 거기서 배포한 패키지에 toast의 타입이 빠졌습니다(3.1.0까지).
+test("Svelte 패키지: 대소문자만 다른 파일이 없고, index가 내보내는 모듈마다 타입이 있다", () => {
+  const dir = new URL("../svelte/", import.meta.url);
+  const typeFile = (f) => (f.endsWith(".svelte") ? f + ".d.ts" : f.replace(/\.(ts|js)$/, ".d.ts"));   // svelte-package가 만드는 이름
+  const outputs = readdirSync(new URL("../src/svelte/", import.meta.url)).filter((f) => /\.(svelte|ts|js)$/.test(f) && !f.endsWith(".d.ts")).map(typeFile);
+  const seen = new Map(), clashes = [];
+  for (const f of outputs) { const k = f.toLowerCase(); if (seen.has(k)) clashes.push(`${seen.get(k)} ↔ ${f}`); seen.set(k, f); }
+  assert.deepEqual(clashes, []);
+  const modules = [...readFileSync(new URL("index.d.ts", dir), "utf8").matchAll(/from "\.\/([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(modules.length > 30);
+  assert.deepEqual(modules.filter((m) => !existsSync(new URL(typeFile(m), dir))), []);
 });
 
 test("axe: 대표 화면에 접근성 위반이 없다", async () => {
