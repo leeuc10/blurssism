@@ -24,6 +24,7 @@
   .cta { display:flex; flex-wrap:wrap; gap:var(--space-2); }
   /* 팔레트 선택 패널은 흐름 안의 콘텐츠라 크레마가 아니라 불투명 카드예요(원칙 2: 떠 있는 것만 크레마). 위 sticky 헤더는 스크롤 콘텐츠 위에 뜨므로 크레마. */
   .picker { margin-top:var(--space-8); padding:var(--space-5); }
+  [data-surface="print"] .picker { padding-left:0; padding-right:0; }   /* 인쇄물에서는 상자가 없으므로 글줄을 옆 단과 맞춥니다 */
   .picker p { margin:0 0 var(--space-3); font-size:14px; line-height:22px; color:var(--ink-muted); }
   pre { margin:var(--space-4) 0 0; padding:var(--space-4); border-radius:var(--radius-md); background:var(--paper-sunken); color:var(--ink); overflow:auto; font-size:13px; line-height:20px; }
   section { margin-top:var(--space-12); }
@@ -64,6 +65,8 @@
     <p>팔레트와 배경을 고르면 이 페이지와 아래 미리보기가 모두 바뀌어요. <span lang="en">Pick a palette and background — the page and every preview follow.</span></p>
     <div class="bl-palettes" role="radiogroup" aria-label="색 팔레트" id="picker"><button type="button" role="radio" class="bl-palette" aria-label="블랙" data-palette="black" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">블랙</span></button><button type="button" role="radio" class="bl-palette" aria-label="에스프레소" data-palette="espresso" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">에스프레소</span></button><button type="button" role="radio" class="bl-palette" aria-label="말차" data-palette="matcha" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">말차</span></button><button type="button" role="radio" class="bl-palette" aria-label="차이" data-palette="chai" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">차이</span></button><button type="button" role="radio" class="bl-palette" aria-label="콜드브루" data-palette="coldbrew" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">콜드브루</span></button><button type="button" role="radio" class="bl-palette" aria-label="모카" data-palette="mocha" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">모카</span></button><button type="button" role="radio" class="bl-palette" aria-label="클래식" data-palette="classic" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">클래식</span></button><button type="button" role="radio" class="bl-palette" aria-label="블루" data-palette="blue" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">블루</span></button><button type="button" role="radio" class="bl-palette" aria-label="인디고" data-palette="indigo" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">인디고</span></button><button type="button" role="radio" class="bl-palette" aria-label="바이올렛" data-palette="violet" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">바이올렛</span></button><button type="button" role="radio" class="bl-palette" aria-label="틸" data-palette="teal" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">틸</span></button><button type="button" role="radio" class="bl-palette" aria-label="에메랄드" data-palette="emerald" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">에메랄드</span></button><button type="button" role="radio" class="bl-palette" aria-label="핑크" data-palette="pink" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">핑크</span></button><button type="button" role="radio" class="bl-palette" aria-label="그래파이트" data-palette="graphite" aria-checked="false"><span class="bl-palette-dot" aria-hidden="true"></span><span class="bl-palette-name">그래파이트</span></button></div>
     <div class="bl-seg" role="radiogroup" aria-label="배경" id="bgpicker" style="margin-top: var(--space-4)"><button type="button" role="radio" class="bl-seg-item" data-background="cream" aria-checked="false">크림</button><button type="button" role="radio" class="bl-seg-item" data-background="white" aria-checked="false">화이트</button><button type="button" role="radio" class="bl-seg-item" data-background="gray" aria-checked="false">그레이</button></div>
+    <!-- 3.2: 종이 모양과 크레마 진하기. 배경 선택기처럼 이 페이지와 미리보기에 함께 적용됩니다 -->
+    <div style="display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-3)"><div class="bl-seg" role="radiogroup" aria-label="종이 모양" id="surfacepicker"><button type="button" role="radio" class="bl-seg-item" data-value="default" aria-checked="false">둥근 카드</button><button type="button" role="radio" class="bl-seg-item" data-value="print" aria-checked="false">인쇄물</button></div><div class="bl-seg" role="radiogroup" aria-label="크레마 진하기" id="roastpicker"><button type="button" role="radio" class="bl-seg-item" data-value="default" aria-checked="false">기본 크레마</button><button type="button" role="radio" class="bl-seg-item" data-value="dark" aria-checked="false">진한 크레마</button></div></div>
   </div>
 
   <section id="start">
@@ -84,6 +87,7 @@ import "@caffeinecatkr/blurssism/bundle.css";
   <section><h2 class="bl-title-2">예시 화면</h2><div class="grid">
     <figure class="card"><figcaption>모바일 설정 화면<a href="examples/components/AppScreen.html">열기</a></figcaption><iframe loading="lazy" title="앱 예시" data-src="examples/components/AppScreen.html" style="height:720px"></iframe></figure>
     <figure class="card"><figcaption>웹 랜딩<a href="examples/components/WebLanding.html">열기</a></figcaption><iframe loading="lazy" title="웹 예시" data-src="examples/components/WebLanding.html" style="height:720px"></iframe></figure>
+    <figure class="card wide"><figcaption>인쇄물 표면 · 진한 크레마<a href="examples/components/Print.html">열기</a></figcaption><iframe loading="lazy" title="인쇄물 표면" data-src="examples/components/Print.html" style="height:720px"></iframe></figure>
     <figure class="card wide"><figcaption>블러레마 · 세 모드 비교<a href="examples/components/Blurema.html">열기</a></figcaption><iframe loading="lazy" title="블러레마" data-src="examples/components/Blurema.html" style="height:640px"></iframe></figure>
     <figure class="card wide"><figcaption>브랜드색 팔레트 만들기<a href="examples/components/BrandColor.html">열기</a></figcaption><iframe loading="lazy" title="브랜드색" data-src="examples/components/BrandColor.html" style="height:420px"></iframe></figure>
     <figure class="card wide"><figcaption>팔레트 14종 × 라이트·다크<a href="examples/components/Palettes.html">열기</a></figcaption><iframe loading="lazy" title="팔레트" data-src="examples/components/Palettes.html" style="height:1240px"></iframe></figure>
@@ -94,22 +98,29 @@ import "@caffeinecatkr/blurssism/bundle.css";
   <footer><img class="light-only" src="logos/caffeinecat-mark.svg" alt=""><img class="dark-only" src="logos/caffeinecat-mark-dark.svg" alt="">made by caffeinecat · 코드는 MIT, 로고와 표식은 권리 보유 · 문의 <a href="mailto:leeunchan10@gmail.com">leeunchan10@gmail.com</a></footer>
 </div>
 <script>
-  var state = { theme: "light", palette: "black", background: "cream" };
+  var state = { theme: "light", palette: "black", background: "cream", surface: "default", roast: "default" };
   try {
     state.theme = localStorage.getItem("bl-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     state.palette = localStorage.getItem("bl-palette") || "black";
     state.background = localStorage.getItem("bl-background") || "cream";
+    state.surface = localStorage.getItem("bl-surface") || "default";
+    state.roast = localStorage.getItem("bl-roast") || "default";
   } catch (e) {}
   function apply() {
     var root = document.documentElement;
     root.setAttribute("data-theme", state.theme);
     root.setAttribute("data-palette", state.palette);
     root.setAttribute("data-background", state.background);
+    root.setAttribute("data-surface", state.surface);
+    root.setAttribute("data-roast", state.roast);
+    [["surfacepicker", state.surface], ["roastpicker", state.roast]].forEach(function (g) {
+      document.querySelectorAll("#" + g[0] + " .bl-seg-item").forEach(function (b) { var selected = b.getAttribute("data-value") === g[1]; b.setAttribute("aria-checked", String(selected)); b.tabIndex = selected ? 0 : -1; });
+    });
     document.getElementById("theme").textContent = state.theme === "dark" ? "라이트 모드" : "다크 모드";
     document.querySelectorAll("#picker .bl-palette").forEach(function (b) { var selected = b.getAttribute("data-palette") === state.palette; b.setAttribute("aria-checked", String(selected)); b.tabIndex = selected ? 0 : -1; });
     document.querySelectorAll("#bgpicker .bl-seg-item").forEach(function (b) { var selected = b.getAttribute("data-background") === state.background; b.setAttribute("aria-checked", String(selected)); b.tabIndex = selected ? 0 : -1; });
-    document.querySelectorAll("iframe[data-src]").forEach(function (f) { f.src = f.getAttribute("data-src") + "?theme=" + state.theme + "&palette=" + state.palette + "&background=" + state.background; });
-    try { localStorage.setItem("bl-theme", state.theme); localStorage.setItem("bl-palette", state.palette); localStorage.setItem("bl-background", state.background); } catch (e) {}
+    document.querySelectorAll("iframe[data-src]").forEach(function (f) { f.src = f.getAttribute("data-src") + "?theme=" + state.theme + "&palette=" + state.palette + "&background=" + state.background + (state.surface === "default" ? "" : "&surface=" + state.surface) + (state.roast === "default" ? "" : "&roast=" + state.roast); });   // 기본값은 붙이지 않아, 인쇄물 예시가 제 모양을 지킵니다
+    try { localStorage.setItem("bl-theme", state.theme); localStorage.setItem("bl-palette", state.palette); localStorage.setItem("bl-background", state.background); localStorage.setItem("bl-surface", state.surface); localStorage.setItem("bl-roast", state.roast); } catch (e) {}
   }
   document.getElementById("theme").addEventListener("click", function () { state.theme = state.theme === "dark" ? "light" : "dark"; apply(); });
   document.getElementById("picker").addEventListener("click", function (e) {
@@ -117,6 +128,11 @@ import "@caffeinecatkr/blurssism/bundle.css";
   });
   document.getElementById("bgpicker").addEventListener("click", function (e) {
     var b = e.target.closest(".bl-seg-item"); if (!b) return; state.background = b.getAttribute("data-background"); apply();
+  });
+  [["surfacepicker", "surface"], ["roastpicker", "roast"]].forEach(function (g) {
+    document.getElementById(g[0]).addEventListener("click", function (e) {
+      var b = e.target.closest(".bl-seg-item"); if (!b) return; state[g[1]] = b.getAttribute("data-value"); apply();
+    });
   });
   function radioKeys(groupId, selector, attribute, stateKey) {
     document.getElementById(groupId).addEventListener("keydown", function (e) {
@@ -136,6 +152,8 @@ import "@caffeinecatkr/blurssism/bundle.css";
   }
   radioKeys("picker", ".bl-palette", "data-palette", "palette");
   radioKeys("bgpicker", ".bl-seg-item", "data-background", "background");
+  radioKeys("surfacepicker", ".bl-seg-item", "data-value", "surface");
+  radioKeys("roastpicker", ".bl-seg-item", "data-value", "roast");
   function fitHero() {
     var hero = document.getElementById("hero"), frame = hero.firstElementChild, w = hero.clientWidth;
     if (w < 768) {

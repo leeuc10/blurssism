@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.0 — 2026-12-22
+
+켜지 않으면 화면이 바뀌지 않습니다. / Nothing changes unless you opt in.
+
+**새로 생긴 것 / Added**
+- 인쇄물 표면 `data-surface="print"`: 카드·입력창·목록·아코디언·안내·체크박스를 직각과 먹줄로 그려요. 버튼과 크레마는 둥근 채로 남아요. / A print surface with square corners and ink rules.
+- 진한 크레마 `data-roast="dark"`: 띠, 거품 결의 색, 고이는 빛이 진해져요. 블러 반경과 움직임의 길이는 같아요. / A dark roast that deepens the crema without extra blur.
+- `setSurface`·`getSurface`·`setRoast`·`getRoast`와 타입. / Helpers and types.
+- 예시 `Print.html`, 미리보기 페이지의 종이 모양·크레마 진하기 선택기, 모든 예시의 `?surface=`·`?roast=` 옵션. / A Print example and preview toggles.
+
+**검사 / Checks**
+- 크레마 위 글자 대비 검사에 진한 크레마를 넣었어요(전체 198,094개 조합). / Contrast checks now cover the dark roast.
+
 ## 3.1.0 — 2026-11-15
 
 > **올리기 전에 확인할 것 / Before upgrading**

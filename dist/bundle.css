@@ -1,17 +1,23 @@
-/* blurssism v3.1.0 · © caffeinecat · MIT · https://github.com/leeuc10/blurssism */
+/* blurssism v3.2.0 · © caffeinecat · MIT · https://github.com/leeuc10/blurssism */
 /* 계층 밖: tokens.css의 변수를 팔레트·테마에 맞게 덮어쓰는 블록 */
+/* 진한 로스팅(3.2): <html data-roast="dark">. 띠의 맨 위, 결의 색조, 고이는 빛의 세기만 올립니다.
+   글자가 놓이는 자리의 띠(lip·mid·low)와 블러 반경, 움직임의 길이는 그대로입니다. scripts/check.mjs가 이 값을 읽어 글자 대비를 검사합니다. */
+[data-roast="dark"] { --crema-roast: 2.2; --crema-roast-grain: 50%; --bl-crema-pour: 1.5; }
+[data-roast="default"] { --crema-roast: 1; --crema-roast-grain: 0%; --bl-crema-pour: 1; }
 @supports (color: color-mix(in srgb, red, blue)) {
-  :root, [data-theme="light"], [data-theme="dark"], [data-palette], [data-background] {
+  :root, [data-theme="light"], [data-theme="dark"], [data-palette], [data-background], [data-roast] {
+    /* 띠 맨 위의 세기. 배경마다 다른 crema-band-top을 덮어쓰지 않고 곱해, 흰색·회색 배경의 보정이 진한 로스팅에서도 남습니다(3.2) */
+    --crema-band-rim: calc(var(--crema-band-top) * var(--crema-roast, 1));
     --crema-tint: color-mix(in srgb, var(--deco) var(--crema-tint-mix), var(--accent));
     /* 가장자리 선은 띠와 같은 색(crema-tint)을 조금 더 진하게 쓴 "띠의 첫 줄"이라 띠로 이어집니다(전에는 흰 테두리와 섞은 밝은 선이라 따로 떠 보였음) */
-    --crema-edge: color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) + 12%), transparent);
+    --crema-edge: color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) + 12%), transparent);
     /* 띠는 위에서 16px까지 ease-out 곡선으로 옅어지고(계단 없이), 그 뒤 40% 지점까지 천천히, 아래까지 옅게 남습니다 */
     --crema-band: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) var(--crema-band-top), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.88 + var(--crema-band-lip) * 0.12), transparent) 1px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.66 + var(--crema-band-lip) * 0.34), transparent) 3px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.39 + var(--crema-band-lip) * 0.61), transparent) 6px,
-      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-top) * 0.14 + var(--crema-band-lip) * 0.86), transparent) 10px,
+      color-mix(in srgb, var(--crema-tint) var(--crema-band-rim), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.88 + var(--crema-band-lip) * 0.12), transparent) 1px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.66 + var(--crema-band-lip) * 0.34), transparent) 3px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.39 + var(--crema-band-lip) * 0.61), transparent) 6px,
+      color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-rim) * 0.14 + var(--crema-band-lip) * 0.86), transparent) 10px,
       color-mix(in srgb, var(--crema-tint) var(--crema-band-lip), transparent) 16px,
       color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-lip) * 0.7 + var(--crema-band-mid) * 0.3), transparent) 24px,
       color-mix(in srgb, var(--crema-tint) calc(var(--crema-band-lip) * 0.4 + var(--crema-band-mid) * 0.6), transparent) 40px,
@@ -19,7 +25,7 @@
       color-mix(in srgb, var(--crema-tint) var(--crema-band-low), transparent));
     --crema-light: color-mix(in srgb, var(--crema-tint) var(--crema-light-strength), transparent);
     /* 같은 색조로 어둡게: color 블렌드는 색조·채도만 쓰고, 결 사이 틈은 밝아지지 않게 합니다 */
-    --crema-grain-color: color-mix(in srgb, color-mix(in srgb, var(--deco) 60%, black) var(--crema-grain-tint), transparent);
+    --crema-grain-color: color-mix(in srgb, color-mix(in srgb, var(--deco) 60%, black) calc(var(--crema-grain-tint) + var(--crema-roast-grain, 0%)), transparent);
   }
 }
 /* 팔레트·테마가 바뀔 때 띠·가장자리·빛 색이 끊기지 않고 이어지도록 색 변수를 등록합니다(등록된 색 변수는 transition이 됩니다) */
@@ -117,8 +123,8 @@ html[data-crema="rich"], [data-crema="rich"] { --blur-md: 32px; --blur-lg: 48px;
 @supports (color: rgb(from red r g b)) {
   .bl-crema-thick {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--crema-band), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, normal, color, normal;
@@ -586,16 +592,16 @@ html:has(dialog.bl-dialog[open]) { overflow: hidden; }
 @supports (color: rgb(from red r g b)) {
   .bl-crema, .bl-btn-crema, .bl-icon-btn:not(.bl-icon-btn-plain) {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--crema-band), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, normal, color, normal;
   }
   .bl-crema .bl-icon-btn:not(.bl-icon-btn-plain), .bl-crema-thick .bl-icon-btn:not(.bl-icon-btn-plain), .bl-crema-lite .bl-icon-btn:not(.bl-icon-btn-plain) {
     --bl-crema-pool-layer: linear-gradient(180deg,
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44), transparent),
-      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.44 * var(--bl-crema-pour, 1)), transparent),
+      color-mix(in srgb, var(--crema-tint) calc(var(--bl-crema-pool) * 0.24 * var(--bl-crema-pour, 1)), transparent) calc(8px + var(--bl-crema-pool) * 0.45),
       transparent calc(16px + var(--bl-crema-pool) * 0.95));
     background-image: var(--bl-crema-pool-layer), var(--bl-grain-tint), var(--crema-grain);
     background-blend-mode: normal, color, normal;
@@ -886,6 +892,52 @@ dialog.bl-drawer[data-side="right"][data-closing] { animation: bl-slide-right-ou
 @media (forced-colors: active) {
   .bl-field[data-invalid="true"] .bl-textarea { border-style: dashed; }
 }
+
+/* ── zz-Surface.css ── */
+/* 카드: 위 먹줄 하나로 시작하는 기사. 테두리·그림자·바탕이 없어 글줄이 옆 단과 바로 맞습니다. */
+[data-surface="print"] .bl-card:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) {
+  padding: var(--space-4) 0 var(--space-5); border: 0; border-top: 2px solid var(--ink); border-radius: var(--radius-paper, 0px);
+  background: transparent; box-shadow: none;
+}
+[data-surface="print"] .bl-card:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-card-title {
+  font-family: var(--font-serif); font-size: var(--text-title-2-size); line-height: var(--text-title-2-line); font-weight: 700;
+}
+/* 입력창: 서식에 그은 밑줄. 조작 요소의 경계라 옅은 선 대신 먹색을 씁니다. */
+[data-surface="print"] .bl-field-input:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) {
+  padding-left: var(--space-1); padding-right: var(--space-1); border-width: 0 0 1px; border-bottom-color: var(--ink);
+  border-radius: var(--radius-paper, 0px); background-color: transparent;
+}
+/* 오류는 색과 함께 줄 굵기로도 알립니다. 높이가 고정이라 줄이 굵어져도 자리가 밀리지 않습니다. */
+[data-surface="print"] .bl-field[data-invalid="true"] .bl-field-input:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) {
+  border-bottom-width: 2px; border-bottom-color: var(--danger);
+}
+/* 선택 상자: 화살표를 밑줄 끝에 맞추고, 긴 항목이 화살표 밑으로 들어가지 않게 자리를 남깁니다. */
+[data-surface="print"] .bl-select:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) select.bl-field-input { padding-right: var(--space-8, 32px); }
+[data-surface="print"] .bl-select:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *)::after { right: var(--space-2); }
+/* 목록·아코디언: 표와 같은 문법. 위 2px, 아래 1px, 항목 사이는 원래의 가는 줄. */
+[data-surface="print"] .bl-list:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *), [data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) {
+  border: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line-strong); border-radius: var(--radius-paper, 0px); background: transparent;
+}
+[data-surface="print"] .bl-list:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) { padding: 0; }
+[data-surface="print"] .bl-list:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) > li { padding: 0; }
+[data-surface="print"] .bl-list:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-item-lead { border-radius: var(--radius-paper, 0px); }
+/* 여백이 없어진 제목 줄: 포커스 링을 글자 바깥에 그리고, 올렸을 때는 바탕 대신 밑줄로 알립니다. */
+[data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) { overflow: visible; }
+[data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-acc-summary { padding-left: 0; padding-right: 0; }
+[data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-acc-summary:focus-visible { outline-offset: 2px; }
+[data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-acc-body { padding-left: 0; padding-right: 0; }
+@media (hover: hover) {
+  [data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-acc-summary:hover { background: transparent; }
+  [data-surface="print"] .bl-acc:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-acc-summary:hover .bl-acc-title { text-decoration: underline; text-underline-offset: 4px; }
+}
+/* 안내: 교정 표시처럼 옆에 그은 상태색 줄. 아이콘과 제목이 함께 있어 색만으로 알리지 않습니다. */
+[data-surface="print"] .bl-alert:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) {
+  padding: var(--space-2) 0 var(--space-2) var(--space-4); border: 0; border-left: 3px solid var(--bl-alert-tone);
+  border-radius: var(--radius-paper, 0px); background: transparent;
+}
+[data-surface="print"] .bl-alert:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) .bl-alert-close.bl-icon-btn { margin-right: 0; }
+/* 체크박스만 직각. 라디오는 하나만 고른다는 뜻이 모양에 있으므로 원으로 둡니다. */
+[data-surface="print"] .bl-check:not(:where(.bl-crema, .bl-crema-thick, .bl-crema-lite, [data-surface="print"] [data-surface="default"]) *) input[type="checkbox"] { border-radius: var(--radius-paper, 0px); }
 
 /* ── 접근성: 투명도 줄이기 ───────────────────────────────
    파일 끝에 두고 선택자 명시도를 크레마 규칙과 맞춰, 크레마 버튼·아이콘 버튼·데스크톱 모드까지 모두 불투명하게 바꿉니다. */

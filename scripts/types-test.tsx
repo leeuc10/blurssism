@@ -72,3 +72,12 @@ cp2("#ff5a1f", { background: bgx });
 void bgCss; void bgId; void backgrounds[0].swatch.light;
 const bgCrema: string = backgroundCrema(bgx).dark["crema-grain"];
 void bgCrema;
+
+// 3.2: 인쇄물 표면과 크레마 진하기
+import { setSurface, getSurface, setRoast, getRoast, type Surface, type Roast } from "../dist/index";
+const surfaceNow: Surface = getSurface(); const roastNow: Roast = getRoast();
+setSurface(surfaceNow); setRoast(roastNow); setSurface("print"); setRoast("dark");
+// @ts-expect-error 없는 표면 이름
+setSurface("glass");
+// @ts-expect-error 없는 진하기
+setRoast("light");

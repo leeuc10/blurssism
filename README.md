@@ -37,12 +37,12 @@ blurssism은 브랜드 성격이 뚜렷한 웹 화면을 위한 디자인 시스
 - **블러레마 크레마**: 블러 위에 우유 거품 색, 거품 결, 팔레트를 따라가는 캐러멜빛 띠를 겹친 젖빛 면
 - **크레마 모드 3단계**: 저사양 `off` · 기본 `on` · 데스크톱 `rich`(더 깊은 블러와 두 겹 그림자). 데스크톱 모드와 포인터 빛은 개발자가 켜고 끌 수 있음
 - **브랜드색 팔레트**: 색 하나를 넣으면 라이트·다크 강조색을 WCAG 대비에 맞춰 자동 생성
-- 팔레트 14종 × 라이트·다크. 카페인 7종(블랙·에스프레소·말차·차이·콜드브루·모카·클래식)과 웹 기본 7종(블루·인디고·바이올렛·틸·에메랄드·핑크·그래파이트). 브랜드색 팔레트까지 108,550개 대비 조합 모두 WCAG 통과(배경 바꾼 경우 포함, 불투명한 바탕 56,890개 + 크레마 위 글자 51,660개, 크레마 뒤가 완전한 검정·흰색인 경우까지)
+- 팔레트 14종 × 라이트·다크. 카페인 7종(블랙·에스프레소·말차·차이·콜드브루·모카·클래식)과 웹 기본 7종(블루·인디고·바이올렛·틸·에메랄드·핑크·그래파이트). 브랜드색 팔레트까지 198,094개 대비 조합 모두 WCAG 통과(배경 바꾼 경우 포함, 불투명한 바탕 56,890개 + 크레마 위 글자 141,204개, 크레마 뒤가 완전한 검정·흰색인 경우까지)
 - 반응형 규정: 5단계 브레이크포인트, 4·8·12열 그리드, 단계별 제목 크기, 컴포넌트 배치 규칙
 - 컴포넌트 38개: **React**(ESM·CommonJS·`<script>`, 안 쓰는 컴포넌트는 번들러가 버림)와 **Svelte 5**, 또는 CSS 클래스(`bl-*`)만으로도. 토스트 매니저, 로케일(`setLocale("en")`), 제어·비제어 겸용
 - Next.js App Router·SvelteKit 서버 렌더링 안전, TypeScript 타입, Tailwind 프리셋
 - 블러 성능 예산과 저사양 기기 자동 대응(실측 `probe`), 개발 중 검사(`auditCrema()`: 블러 예산·primary 개수·강조색 면적 추정·팔레트 하나). 면적 검사는 단색과 토큰 색이 들어간 그라디언트를 보수적으로 세며 사진·외부 이미지는 육안 확인이 필요합니다.
-- 검사: 대비 108,550개 조합, jsdom 동작 테스트, axe 접근성, 서버 렌더링, 타입, 시각 회귀(기준 이미지 114장). 크레마 벤치마크 수치는 브랜드북에
+- 검사: 대비 198,094개 조합, jsdom 동작 테스트, axe 접근성, 서버 렌더링, 타입, 시각 회귀(기준 이미지 114장). 크레마 벤치마크 수치는 브랜드북에
 - 접근성: 포커스 링, 네이티브 모달 다이얼로그, 방향키로 고르는 라디오 묶음·달력, 동작 줄이기·투명도 줄이기·고대비 모드 대응, 터치 영역 44px
 
 ### 다른 디자인 시스템과 다른 점
@@ -244,6 +244,18 @@ bg.warnings.forEach((w) => console.warn(w.message));
 
 바탕 묶음(`paper`·`paper-raised`·`paper-sunken`·`line`)만 바꾸고 글자·강조·상태색은 그대로 둡니다. 크레마(블러레마)의 우유 거품 채움과 거품 결도 바탕을 따라가서, 흰·회색 바탕 위에서는 무채색 크레마가 됩니다. 채움은 팔레트·브랜드색의 장식색도 조금(`crema-fill-tint`) 머금어요. 색 하나를 주면 카드·눌린 면·구분선을 같은 색조로 만들고, 글자와 모든 내장 팔레트가 읽히지 않으면 바탕을 필요한 만큼만 밝게(다크는 어둡게) 옮기며, 보조 글자색이 모자라면 조금 진하게 맞춥니다. 밝은 색은 라이트 바탕이 되고 다크 바탕은 같은 색조로 만들어요. 다크 바탕을 따로 정하려면 `applyBackgroundColor("#ffffff", { dark: "#101010" })`. 서버 렌더링에서는 `backgroundToCss(createBackground("#f5f0ff"))`를 `<style>`에 넣습니다. 브랜드색 팔레트를 함께 쓰면 `createPalette(color, { background: bg })`로 그 바탕에서 대비를 맞춥니다. 크레마 띠는 팔레트를 따라갑니다.
 
+### 인쇄물 표면 · 진한 크레마 (3.2)
+
+둘 다 선택 기능이고, 켜지 않으면 화면이 바뀌지 않습니다.
+
+```html
+<html data-surface="print" data-roast="dark">
+```
+
+- `data-surface="print"`: 카드·입력창·목록·안내를 둥근 상자 대신 직각과 먹줄로 그립니다. 버튼과 크레마는 둥근 채로 남습니다. 글과 소개 화면에 어울리고, 카드가 빽빽한 대시보드에는 기본 모양이 낫습니다.
+- `data-roast="dark"`: 크레마의 띠와 결, 고이는 빛이 진해집니다. 블러와 성능 예산은 그대로입니다.
+- 코드로는 `setSurface("print")`, `setRoast("dark")`. 두 번째 인자로 요소를 주면 그 아래만 바뀝니다.
+
 ### 크레마 모드 · 블러 예산
 
 ```js
@@ -299,12 +311,12 @@ blurssism is a design system for brand-led web interfaces. It floats **crema** �
 - **Blurema crema**: blur topped with a milk tint, a fine foam grain, and a caramel crema band that follows the palette.
 - **Three crema modes**: `off` for low-end devices, `on` by default, and `rich` for desktop (deeper blur and layered shadows). Desktop mode and the optional pointer light are up to the developer.
 - **Brand-color palettes**: pass one color and get light and dark accents tuned for WCAG contrast.
-- 14 palettes × light and dark: 7 caffeine palettes (black, espresso, matcha, chai, cold brew, mocha, classic) and 7 web essentials (blue, indigo, violet, teal, emerald, pink, graphite). All 108,550 contrast pairs pass WCAG, brand-color palettes and custom backgrounds included: 56,890 on opaque surfaces and 51,660 for text on crema over a pure black or white backdrop.
+- 14 palettes × light and dark: 7 caffeine palettes (black, espresso, matcha, chai, cold brew, mocha, classic) and 7 web essentials (blue, indigo, violet, teal, emerald, pink, graphite). All 198,094 contrast pairs pass WCAG, brand-color palettes and custom backgrounds included: 56,890 on opaque surfaces and 141,204 for text on crema over a pure black or white backdrop.
 - A responsive system: 5 breakpoints, a 4/8/12-column grid, per-breakpoint heading sizes, and component layout rules.
 - 38 components for **React** (ESM, CommonJS, `<script>`; tree-shakeable) and **Svelte 5**, or use the CSS classes (`bl-*`) alone. Toast manager, locale (`setLocale("en")`), controlled and uncontrolled inputs.
 - Safe for server rendering in the Next.js App Router and SvelteKit. Ships TypeScript types and a Tailwind preset.
 - A blur performance budget with automatic fallback on low-end devices (optional measured `probe`), plus dev-time audits (`auditCrema()`: blur budget, primary count, estimated accent area, one palette per screen). The area estimate counts solid fills and gradients containing token colors conservatively; inspect photos and external images visually.
-- Checks: 108,550 contrast pairs, jsdom behavior tests, axe accessibility, SSR, types and visual regression (114 baseline screenshots). Crema benchmark numbers are in the brand book.
+- Checks: 198,094 contrast pairs, jsdom behavior tests, axe accessibility, SSR, types and visual regression (114 baseline screenshots). Crema benchmark numbers are in the brand book.
 - Accessibility: focus rings, native modal dialogs, arrow-key radio groups and calendar, reduced motion, reduced transparency and forced-colors support, 44px touch targets.
 
 ### What makes it different
@@ -420,6 +432,18 @@ const bg = applyBackgroundColor("#f5f0ff");   // any color, sets <html data-back
 ```
 
 Only the surface set (`paper`, `paper-raised`, `paper-sunken`, `line`) changes, and the crema fill and foam grain follow it (neutral crema on white or gray). From one color blurssism derives the card, sunken and divider colors for light and dark, nudges the paper just enough for ink, status colors and every built-in palette to pass contrast, and darkens the secondary text if needed. Pass `{ dark: "#101010" }` to set the dark paper yourself. For SSR, use `backgroundToCss(createBackground(color))`; pair it with a brand palette via `createPalette(color, { background: bg })`.
+
+### Print surface and dark roast (3.2)
+
+Both are opt-in; nothing changes until you set them.
+
+```html
+<html data-surface="print" data-roast="dark">
+```
+
+- `data-surface="print"` draws cards, fields, lists and alerts with square corners and ink rules instead of rounded boxes. Buttons and crema stay round. It suits editorial and landing pages; keep the default for dense dashboards.
+- `data-roast="dark"` deepens the crema band, grain tint and settle glow. Blur and its budget stay the same.
+- In code: `setSurface("print")`, `setRoast("dark")`. Pass an element as the second argument to scope them.
 
 ### Crema modes and blur budget
 

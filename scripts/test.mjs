@@ -200,6 +200,19 @@ test("Menu: 열면 menuitem에 포커스, Enter로 onSelect 뒤 닫힌다", () =
   m.unmount();
 });
 
+test("setSurface·setRoast: 속성을 정하고, 모르는 값은 거절하고, 영역만 바꿀 수 있다", () => {
+  const root = document.documentElement, area = document.createElement("div");
+  assert.equal(B.getSurface(), "default"); assert.equal(B.getRoast(), "default");
+  assert.equal(B.setSurface("print"), true); assert.equal(B.setRoast("dark"), true);
+  assert.equal(root.getAttribute("data-surface"), "print"); assert.equal(root.getAttribute("data-roast"), "dark");
+  assert.equal(B.setSurface("glass"), false); assert.equal(B.setRoast("light"), false);
+  assert.equal(B.getSurface(), "print"); assert.equal(B.getRoast(), "dark");
+  assert.equal(B.setSurface("print", area), true); assert.equal(B.getSurface(area), "print"); assert.equal(B.getRoast(area), "default");
+  B.setSurface("default"); B.setRoast("default");
+  assert.equal(B.getSurface(), "default"); assert.equal(B.getRoast(), "default");
+  root.removeAttribute("data-surface"); root.removeAttribute("data-roast");
+});
+
 test("axe: 대표 화면에 접근성 위반이 없다", async () => {
   const items = [{ id: "home", label: "홈", icon: "home" }, { id: "me", label: "내 정보", icon: "person" }];
   const m = mount(h("div", null,

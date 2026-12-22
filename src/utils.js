@@ -47,6 +47,34 @@ export function getBackground(el) {
   return (target && target.getAttribute("data-background")) || "cream";
 }
 
+/** 종이에 놓인 컴포넌트의 모양을 바꿉니다: "default"(둥근 상자) | "print"(직각과 먹줄). el을 주면 그 요소 아래만. 알 수 없는 값이면 false. */
+export function setSurface(id, el) {
+  const target = rootEl(el);
+  if (!target || (id !== "default" && id !== "print")) return false;
+  target.setAttribute("data-surface", id);
+  return true;
+}
+
+/** 현재 표면 모양. 지정이 없으면 "default". */
+export function getSurface(el) {
+  const target = rootEl(el);
+  return target && target.getAttribute("data-surface") === "print" ? "print" : "default";
+}
+
+/** 크레마의 진하기를 바꿉니다: "default" | "dark"(띠·결·고이는 빛이 진해짐). 블러 세기(setCremaMode)와 따로 움직입니다. 알 수 없는 값이면 false. */
+export function setRoast(id, el) {
+  const target = rootEl(el);
+  if (!target || (id !== "default" && id !== "dark")) return false;
+  target.setAttribute("data-roast", id);
+  return true;
+}
+
+/** 현재 크레마 진하기. 지정이 없으면 "default". */
+export function getRoast(el) {
+  const target = rootEl(el);
+  return target && target.getAttribute("data-roast") === "dark" ? "dark" : "default";
+}
+
 /** 테마를 바꿉니다: "light" | "dark" | "system"(시스템 설정 따르기). */
 export function setTheme(theme, el) {
   const target = rootEl(el);
