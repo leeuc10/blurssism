@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko" data-surface="print">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../dist/fonts.css">
+<link rel="stylesheet" href="../../dist/tokens.css">
+<link rel="stylesheet" href="../../dist/bundle.css">
+<script>try{var q=new URLSearchParams(location.search),t=q.get("theme"),p=q.get("palette"),b=q.get("background"),s=q.get("surface");if(t)document.documentElement.setAttribute("data-theme",t);if(p)document.documentElement.setAttribute("data-palette",p);if(b)document.documentElement.setAttribute("data-background",b);if(s)document.documentElement.setAttribute("data-surface",s);}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="../../dist/bundle.js"></script><meta charset="utf-8"><title>Print — 미리보기</title>
+<style>
+  html, body { margin: 0; background: var(--paper); }
+  .page { position: relative; max-width: 1120px; margin: 0 auto; padding: 12px 24px 120px; overflow: clip; }
+  .nav { position: sticky; top: 12px; z-index: 3; }
+  .lead { position: relative; padding: 64px 0 72px; }
+  .lead h1 { position: relative; margin: 0 0 24px; }
+  .lead p { position: relative; margin: 0; max-width: 560px; color: var(--ink-muted); }
+  .lead .bl-ring { position: absolute; width: 320px; right: -40px; top: -48px; }
+  @media (max-width: 719px) { .lead .bl-ring { width: 130px; right: -48px; top: -36px; } }   /* 글자 위로 자국이 지나가지 않게 */
+  .stories { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 72px; }
+  .form { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); padding-top: 24px; border-top: 2px solid var(--ink); }
+  .form h2 { margin: 0 0 8px; }
+  .form p.bl-body { margin: 0; color: var(--ink-muted); }
+  .fields { display: grid; gap: 24px; justify-items: start; }
+  .fields > .bl-field { width: 100%; }
+  .toast { position: fixed; z-index: 4; right: 24px; bottom: 24px; width: min(420px, calc(100% - 48px)); }
+</style></head>
+<body>
+<div id="root" class="bl-root"></div>
+<script>
+  // 인쇄물 표면 예시: 본문은 직각과 먹줄, 떠 있는 내비바와 토스트만 둥근 크레마. ?surface=default로 기본 모양과 비교합니다.
+  var B = window.Blurssism, h = React.createElement;
+  function Page() {
+    return h("div", { className: "page" },
+      h("div", { className: "nav" }, h(B.NavBar, { title: "원두 노트", links: [{ href: "#stories", label: "읽을거리", current: true }, { href: "#form", label: "소식 받기" }] })),
+      h("main", null,
+        h("section", { className: "lead" },
+          h("span", { className: "bl-ring", "aria-hidden": "true" }),
+          h("h1", { className: "bl-hero" }, "천천히 내리고,", h("br"), "또렷하게 적어요."),
+          h("p", { className: "bl-body" }, "같은 원두도 물 온도와 분쇄도에 따라 다른 맛이 나요. 오늘 내린 한 잔을 기록해 두면 다음 잔이 쉬워져요.")),
+        h("section", { className: "stories", id: "stories" },
+          h(B.Card, { eyebrow: "추출", title: "물줄기를 가늘게", body: "처음 30초는 가루가 고르게 젖을 만큼만 부어요. 부풀어 오르면 천천히 이어 가요." },
+            h(B.Button, { size: "md" }, "이어 읽기")),
+          h(B.Card, { eyebrow: "보관", title: "봉투째 접어 두기", body: "공기와 빛을 피해 서늘한 곳에 둬요. 자주 여닫지 않게 조금씩 나눠 담아도 좋아요." },
+            h(B.Button, { size: "md" }, "이어 읽기")),
+          h(B.Card, { eyebrow: "오늘의 문장", quote: "맛을 적는 일은 다음 잔에게 보내는 편지예요." })),
+        h("section", { className: "form", id: "form" },
+          h("div", null, h("h2", { className: "bl-title-1" }, "새 글이 나오면 알려 드려요"), h("p", { className: "bl-body" }, "보내는 날을 고를 수 있고, 언제든 그만 받을 수 있어요.")),
+          h("div", { className: "fields" },
+            h(B.TextField, { label: "이름", placeholder: "불러 드릴 이름" }),
+            h(B.TextField, { label: "이메일", type: "email", defaultValue: "hello@", error: "@ 뒤의 주소까지 입력해 주세요." }),
+            h(B.Select, { label: "받는 날", options: ["월요일 아침", "금요일 저녁"], defaultValue: "월요일 아침" }),
+            h(B.Button, { variant: "primary" }, "소식 받기")))),
+      h("div", { className: "toast" }, h(B.Toast, { tone: "positive", actionLabel: "보기" }, "읽던 곳을 저장했어요")));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(h(Page));
+</script>
+</body>
+</html>
